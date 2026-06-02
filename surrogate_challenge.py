@@ -45,7 +45,7 @@ PASS_THRESHOLD = 0.95
 
 # Grid search over the surrogate can be slow on the full training set, so we
 # tune on a representative sample of the rows for speed.
-TUNING_SAMPLE_FRAC = 0.5
+TUNING_SAMPLE_FRAC = 1.0
 
 
 def load_frame():
@@ -88,17 +88,17 @@ def fit_surrogate(train_df, feature_names, teacher):
     print(f"Top forest drivers: {[str(f) for f in ranked[-3:][::-1]]}")
 
     # Regression target for the surrogate.
-    target = sample["target"].values
+    target = teacher.predict(sample[feature_names])
 
     param_grid = {
-        "n_estimators": [300, 600],
-        "max_depth": [3, 5],
-        "learning_rate": [0.03, 0.05, 0.1],
+    "n_estimators": [1000, 1500],
+    "max_depth": [6, 8, 10],
+    "learning_rate": [0.01, 0.03],
     }
     base = XGBRegressor(
         objective="reg:squarederror",
         # Regularization so individual trees don't chase noise.
-        min_child_weight=12,
+        min_child_weight=1,
         random_state=RANDOM_STATE,
         n_jobs=1,
     )
